@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: text-to-query
+  ai:
+    mcp:
+      server:
+        type: SYNC
+        protocol: STREAMABLE
+        annotation-scanner:
+          enabled: true
+
+text-to-query:
+  bigquery:
+    project-id: stub-project
+    location: US
+    datasets: []
+    dry-run-enabled: false
+    fully-qualified-names-required: true
+  execution:
+    max-rows: 100
+    max-cell-chars: 500
+    require-limit: true
+  audit:
+    log-sql-text: false
+    include-job-metadata: true
+
+logging:
+  level:
+    com.texttoquery.support.McpHttpLoggingFilter: INFO
+    org.springframework.ai.mcp: DEBUG
