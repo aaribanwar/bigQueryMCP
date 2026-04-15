@@ -5,18 +5,18 @@
 - MCP transport: Streamable HTTP
 - MCP endpoint: `/mcp`
 - Registered tools: 4
-- Tool implementations: stubbed
-- Current schema readiness: stub READY state
+- Tool implementations: stubbed or transitional
+- Current schema lifecycle foundation exists and stores a placeholder snapshot
 
 ## Objective
-Build the schema lifecycle foundation for the BigQuery-only MCP server without yet implementing full BigQuery metadata discovery.
+Build the schema lifecycle foundation for the metadata-backed Hive-guidance MCP server without yet implementing real metadata API integration.
 
 ## Goals
 - Introduce a real `SchemaSnapshot`
 - Replace stub-only lifecycle handling with explicit initialization state transitions
-- Add a thin `BigQueryGateway` abstraction for later BigQuery integration
+- Add a thin metadata gateway abstraction as a seam for later metadata API integration
 - Surface deterministic readiness and failure information through `get_schema_status`
-- Keep `get_query_context`, `validate_sql`, and `execute_sql` behavior stable while wiring them to lifecycle state
+- Keep `get_query_context` and `validate_sql` behavior stable while wiring them to lifecycle state
 
 ## In Scope
 - `SchemaSnapshot`
@@ -25,13 +25,13 @@ Build the schema lifecycle foundation for the BigQuery-only MCP server without y
 - `ColumnMetadata`
 - `SchemaInitializationManager` lifecycle update
 - `SchemaInitializationStatus` enrichment
-- `BigQueryGateway` interface and stub implementation
+- gateway interface and stub implementation
 - startup state transition logging
 - deterministic not-ready / failed responses
 
 ## Out of Scope
-- BigQuery `INFORMATION_SCHEMA` exploration
-- dry-run validation
+- metadata API integration
+- Hive-style validation hardening
 - real query execution
 - audit service
 - advanced query context ranking
@@ -42,8 +42,7 @@ Build the schema lifecycle foundation for the BigQuery-only MCP server without y
 - `src/main/java/com/texttoquery/schema/TableMetadata.java`
 - `src/main/java/com/texttoquery/schema/ColumnMetadata.java`
 - `src/main/java/com/texttoquery/schema/SchemaInitializationException.java`
-- `src/main/java/com/texttoquery/bigquery/BigQueryGateway.java`
-- `src/main/java/com/texttoquery/bigquery/StubBigQueryGateway.java`
+- transitional gateway classes (to be renamed later)
 
 ## Planned Files To Modify
 - `src/main/java/com/texttoquery/schema/SchemaInitializationManager.java`
@@ -71,3 +70,6 @@ Build the schema lifecycle foundation for the BigQuery-only MCP server without y
 - `./mvnw test`
 - Spring Boot startup
 - MCP Inspector using Streamable HTTP at `http://localhost:8080/mcp`
+
+## Outcome
+Milestone 2 is complete in implementation, but the naming and product framing are transitional because the project direction has shifted away from BigQuery execution and toward metadata-backed Hive-style query guidance.

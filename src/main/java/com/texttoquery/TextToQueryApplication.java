@@ -1,15 +1,15 @@
 package com.texttoquery;
 
 import com.texttoquery.config.AuditProperties;
-import com.texttoquery.config.BigQueryProperties;
 import com.texttoquery.config.ExecutionPolicyProperties;
+import com.texttoquery.config.MetadataApiProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
 @SpringBootApplication
 @EnableConfigurationProperties({
-    BigQueryProperties.class,
+    MetadataApiProperties.class,
     ExecutionPolicyProperties.class,
     AuditProperties.class
 })

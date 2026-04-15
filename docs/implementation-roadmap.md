@@ -1,4 +1,4 @@
-# BigQuery MCP Roadmap
+# Hive Guidance MCP Roadmap
 
 ## Current State
 - Spring Boot 4 application boots successfully
@@ -9,21 +9,23 @@
   - `get_query_context`
   - `validate_sql`
   - `execute_sql`
-- Current implementations are stubbed
-- No BigQuery metadata loading yet
-- No dry-run validation yet
-- No real query execution yet
+- Current implementations are stubbed or transitional
+- Schema lifecycle foundation exists and stores a placeholder snapshot
+- Metadata is not yet loaded from the intended external API
+- SQL execution is no longer the intended v1 product direction
 
 ## Architectural Guardrails
-- BigQuery only
+- Metadata-backed guidance server, not a warehouse-specific execution server
 - No datasource registry
 - No backend switching
 - No client-provided database URL
-- No server-side LLM in the core path
+- No server-side LLM calls in the core path
 - Deterministic MCP tools only
 - Read-only SQL policy
-- Re-validate before execution
-- Dataset scope must remain allowlist-based
+- The LLM still generates candidate SQL
+- The user manually runs the final SQL in the query engine
+- Validation should target Hive / HiveQL-like query rules
+- Scope should remain limited to a small known analytical table set where possible
 
 ## Milestone Plan
 
@@ -35,35 +37,37 @@ Done:
 - streamable HTTP transport works with MCP Inspector
 
 ### Milestone 2
-Next:
+Done:
 - schema lifecycle foundation
 - real `SchemaSnapshot`
-- thin `BigQueryGateway`
+- thin gateway seam for future metadata ingestion
 - readiness and failure modeling
 
 ### Milestone 3
-- `BigQuerySchemaExplorer`
-- `INFORMATION_SCHEMA` discovery
-- dataset-scoped metadata loading
+- metadata API integration
+- normalized snapshot loading from external metadata source
+- restrict scope to the small approved table set
 - snapshot population
 
 ### Milestone 4
 - deterministic `QueryContextService`
-- lexical table/column matching
+- focused table/column matching for the known tables
+- request-time / latency-oriented guidance
 - qualification guidance
-- partition/date hints
+- date and partition hints
+- practical query-shape notes for the LLM
 
 ### Milestone 5
-- `BigQuerySqlValidator`
+- Hive-style SQL validator
 - read-only policy enforcement
-- BigQuery dry-run validation
-- scope checks where feasible
+- scope checks against allowed tables/columns where feasible
+- warnings for risky query shapes
+- no joins by default unless explicitly approved as part of scope
 
 ### Milestone 6
-- `BigQueryQueryExecutor`
-- re-validation before execution
-- normalized result payloads
-- BigQuery job metadata in responses
+- refine copy/paste-ready query guidance
+- optionally revisit tool surface and deprecate `execute_sql`
+- improve context responses so the LLM can write valid Hive-like SQL consistently
 
 ### Milestone 7
 - `AuditService`
@@ -79,7 +83,7 @@ Next:
 ## Reopen Guidance
 When resuming work:
 1. confirm Milestone 1 is still the current completed state
-2. do not skip ahead past Milestone 2
-3. keep the project BigQuery-only
+2. confirm Milestone 2 is implemented but still contains transitional BigQuery-oriented names
+3. do not continue BigQuery-specific implementation work
 4. preserve the MCP tool contract unless explicitly changed
 5. prefer small validated increments

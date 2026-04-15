@@ -10,11 +10,11 @@ spring:
           enabled: true
 
 text-to-query:
-  bigquery:
-    project-id: stub-project
-    location: US
-    datasets: []
-    dry-run-enabled: false
+  metadata-api:
+    base-url: https://metadata.example
+    environment: dev
+    tables: []
+    enabled: true
     fully-qualified-names-required: true
   execution:
     max-rows: 100

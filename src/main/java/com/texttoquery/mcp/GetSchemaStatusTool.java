@@ -18,6 +18,15 @@ public class GetSchemaStatusTool {
   @McpTool(name = "get_schema_status", description = "Return schema initialization readiness status")
   public SchemaStatusResponse getSchemaStatus() {
     SchemaInitializationStatus status = schemaInitializationManager.currentStatus();
-    return new SchemaStatusResponse(status.state().name(), status.message(), schemaInitializationManager.isReady());
+    return new SchemaStatusResponse(
+        status.state().name(),
+        status.message(),
+        schemaInitializationManager.isReady(),
+        status.startedAt(),
+        status.completedAt(),
+        status.errorCode(),
+        status.datasetCount(),
+        status.tableCount()
+    );
   }
 }

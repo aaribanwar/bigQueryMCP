@@ -24,7 +24,7 @@ public class ExecuteSqlTool {
     this.executionPolicyProperties = executionPolicyProperties;
   }
 
-  @McpTool(name = "execute_sql", description = "Re-validate and execute a read-only BigQuery query")
+  @McpTool(name = "execute_sql", description = "Transitional stub tool; execution is not part of the preferred v1 workflow")
   public ExecuteSqlResponse executeSql(
       @Valid @McpToolParam(description = "SQL statement to execute") ExecuteSqlRequest request
   ) {
@@ -42,12 +42,12 @@ public class ExecuteSqlTool {
     return new ExecuteSqlResponse(
         "stub",
         List.of(),
-        List.of(Map.of("message", "Execution stub only; BigQuery execution not implemented yet")),
+        List.of(Map.of("message", "Execution stub only; users should copy the validated SQL into the query engine manually")),
         new ExecutionMetadata(null, null, null, 1, false, 0L),
         List.of(
             "SQL passed stub validation",
             "Execution policy maxRows=" + executionPolicyProperties.maxRows(),
-            "BigQuery execution is not implemented in Milestone 1"
+            "Execution is not part of the preferred v1 workflow"
         )
     );
   }
