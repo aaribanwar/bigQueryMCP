@@ -1,6 +1,7 @@
 # Hive Guidance MCP Roadmap
 
 ## Current State
+- Tracking ticket: `ATP-2810` - Text to SQL query generation
 - Spring Boot 4 application boots successfully
 - Spring AI MCP server is configured with Streamable HTTP
 - MCP endpoint is `/mcp`

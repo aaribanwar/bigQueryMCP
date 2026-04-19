@@ -48,6 +48,7 @@ Violating any of them is a hard error, not a judgment call.
 - **Do not introduce**: multi-datasource registries, backend switching, client-provided database URLs, server-side LLM calls in the core path, warehouse-specific execution logic in v1
 
 ### Current Project Intent
+- **Tracking ticket**: `ATP-2810` - Text to SQL query generation
 - This repo is an MCP server that uses **metadata from an API** to guide Hive-style SQL generation.
 - The client-side LLM still generates candidate SQL.
 - The server owns:
@@ -72,6 +73,7 @@ Violating any of them is a hard error, not a judgment call.
 - Current code still contains **BigQuery-oriented names** from the earlier direction and should be treated as transitional.
 - Metadata API integration, Hive-style validation hardening, and focused query-context behavior are **not implemented yet**.
 - `execute_sql` exists in code today but is no longer the preferred v1 direction.
+- ATP-2810 has been updated with current progress and should be kept in sync as major milestones land.
 
 ### Confirmed Manual Test Workflow
 Start the server:

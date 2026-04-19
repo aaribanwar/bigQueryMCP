@@ -5,8 +5,10 @@ import com.texttoquery.model.query.QueryContextRequest;
 import com.texttoquery.model.query.QueryContextResponse;
 import com.texttoquery.model.query.RelevantColumn;
 import com.texttoquery.model.query.RelevantTable;
+import com.texttoquery.schema.DatasetMetadata;
 import com.texttoquery.schema.SchemaInitializationManager;
 import com.texttoquery.schema.SchemaSnapshot;
+import com.texttoquery.schema.TableMetadata;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.ai.mcp.annotation.McpTool;
@@ -51,20 +53,32 @@ public class GetQueryContextTool {
     List<String> tables = request.preferredDatasets() == null || request.preferredDatasets().isEmpty()
         ? snapshot.allowedTables()
         : request.preferredDatasets();
+    List<TableMetadata> matchingTables = snapshot.datasets().stream()
+        .map(DatasetMetadata::tables)
+        .flatMap(List::stream)
+        .filter(table -> tables.contains(table.tableName()))
+        .limit(request.maxTables() == null ? 5 : request.maxTables())
+        .toList();
 
     return new QueryContextResponse(
         snapshot.environment(),
         tables,
         metadataApiProperties.fullyQualifiedNamesRequired(),
         snapshot.exampleQualifiedTableNames(),
-        List.of(new RelevantTable("example_table", "Stub context only; schema exploration not implemented yet")),
-        List.of(new RelevantColumn("example_table", "example_column", "STRING", "Stub relevant column")),
-        List.of(),
-        List.of(),
-        List.of("Context is currently stubbed until BigQuery schema exploration is implemented"),
+        matchingTables.stream()
+            .map(table -> new RelevantTable(table.tableName(), table.description()))
+            .toList(),
+        matchingTables.stream()
+            .flatMap(table -> table.columns().stream().limit(6)
+                .map(column -> new RelevantColumn(table.tableName(), column.name(), column.dataType(), column.description())))
+            .toList(),
+        matchingTables.stream().flatMap(table -> table.partitionColumns().stream()).distinct().toList(),
+        matchingTables.stream().flatMap(table -> table.timestampColumns().stream()).distinct().toList(),
+        List.of("Context currently comes from local fixture metadata until metadata API integration is implemented"),
         List.of(
             "Use Hive-style qualified table names when appropriate",
-            "Schema lifecycle is now active, but query context still uses placeholder metadata guidance"
+            "Prefer filtering on partition/date columns when available",
+            "The current fixture includes only the approved table metadata that has been provided so far"
         )
     );
   }

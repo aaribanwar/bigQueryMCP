@@ -1,0 +1,251 @@
+{
+  "tables": [
+    {
+      "name": "stg_ratp_fnd.ss_ad_request_external",
+      "description": "Ad request records with request, response, and request-timing related fields.",
+      "partitionColumns": [
+        "dt"
+      ],
+      "timestampColumns": [
+        "req_timestamp",
+        "res_timestamp"
+      ],
+      "columns": [
+        {
+          "col": 1,
+          "fieldname": "req_treatment_ids",
+          "fieldtype": "array<string>",
+          "fielddescription": "Used to identify which sapphire experiment this record is part of"
+        },
+        {
+          "col": 2,
+          "fieldname": "req_id",
+          "fieldtype": "string",
+          "fielddescription": "Unique identifier for the request"
+        },
+        {
+          "col": 3,
+          "fieldname": "req_timestamp",
+          "fieldtype": "timestamp",
+          "fielddescription": "Timestamp when the request was made"
+        },
+        {
+          "col": 4,
+          "fieldname": "res_timestamp",
+          "fieldtype": "timestamp",
+          "fielddescription": "Timestamp when the response was received"
+        },
+        {
+          "col": 5,
+          "fieldname": "req_search_term",
+          "fieldtype": "string",
+          "fielddescription": "Search term used in the request"
+        },
+        {
+          "col": 6,
+          "fieldname": "req_page_type",
+          "fieldtype": "string",
+          "fielddescription": "Type of the page (Search, Category, product display page) where the request was made"
+        },
+        {
+          "col": 7,
+          "fieldname": "req_page_id",
+          "fieldtype": "string",
+          "fielddescription": "(Deprecated Column) Identifier of the page where the request was made"
+        },
+        {
+          "col": 8,
+          "fieldname": "req_ads_count",
+          "fieldtype": "int",
+          "fielddescription": "Number of requests made"
+        },
+        {
+          "col": 9,
+          "fieldname": "res_ads_count",
+          "fieldtype": "int",
+          "fielddescription": "Number of ads returned in the response"
+        },
+        {
+          "col": 10,
+          "fieldname": "res_status",
+          "fieldtype": "int",
+          "fielddescription": "Status of the response"
+        },
+        {
+          "col": 11,
+          "fieldname": "req_page_num",
+          "fieldtype": "string",
+          "fielddescription": "The page number from where the request was made"
+        },
+        {
+          "col": 12,
+          "fieldname": "req_user_agent",
+          "fieldtype": "string",
+          "fielddescription": "user agent where the request came from"
+        },
+        {
+          "col": 13,
+          "fieldname": "req_offset",
+          "fieldtype": "int",
+          "fielddescription": "offset from where ads needs to be served"
+        },
+        {
+          "col": 14,
+          "fieldname": "req_category",
+          "fieldtype": "string",
+          "fielddescription": "Category node_id, required for category pages"
+        },
+        {
+          "col": 15,
+          "fieldname": "req_brand_id",
+          "fieldtype": "string",
+          "fielddescription": "(Deprecated Column) Brand ID, available if the guest applied the filter"
+        },
+        {
+          "col": 16,
+          "fieldname": "req_pricing_store_id",
+          "fieldtype": "int",
+          "fielddescription": "Pricing store ID"
+        },
+        {
+          "col": 17,
+          "fieldname": "req_sort_by",
+          "fieldtype": "string",
+          "fielddescription": "Sort by parameter"
+        },
+        {
+          "col": 18,
+          "fieldname": "req_faceted_value",
+          "fieldtype": "string",
+          "fielddescription": "Faceted value"
+        },
+        {
+          "col": 19,
+          "fieldname": "req_marketing_id",
+          "fieldtype": "string",
+          "fielddescription": "(Deprecated Column) Marketing ID"
+        },
+        {
+          "col": 20,
+          "fieldname": "req_zip",
+          "fieldtype": "string",
+          "fielddescription": "ZIP code"
+        },
+        {
+          "col": 21,
+          "fieldname": "req_new_search",
+          "fieldtype": "boolean",
+          "fielddescription": "New search flag"
+        },
+        {
+          "col": 22,
+          "fieldname": "req_platform",
+          "fieldtype": "string",
+          "fielddescription": "Platform"
+        },
+        {
+          "col": 23,
+          "fieldname": "req_tcins",
+          "fieldtype": "string",
+          "fielddescription": "(Deprecated Column) Comma-separated TCINs"
+        },
+        {
+          "col": 24,
+          "fieldname": "req_placement_id",
+          "fieldtype": "string",
+          "fielddescription": "Carousel identifier"
+        },
+        {
+          "col": 25,
+          "fieldname": "req_placement_name",
+          "fieldtype": "string",
+          "fielddescription": "Name of the placement corresponding to placement_id"
+        },
+        {
+          "col": 26,
+          "fieldname": "req_visitor_id",
+          "fieldtype": "string",
+          "fielddescription": "Visitor ID from ad request"
+        },
+        {
+          "col": 27,
+          "fieldname": "req_request_tcins",
+          "fieldtype": "string",
+          "fielddescription": "Comma separated request tcins for PRZ"
+        },
+        {
+          "col": 28,
+          "fieldname": "aiv",
+          "fieldtype": "double",
+          "fielddescription": "(Deprecated Column) Ad Impression Value"
+        },
+        {
+          "col": 29,
+          "fieldname": "req_fp_tcin",
+          "fieldtype": "string",
+          "fielddescription": "The TCIN for the featured product source page"
+        },
+        {
+          "col": 30,
+          "fieldname": "req_taxonomy",
+          "fieldtype": "string",
+          "fielddescription": "The optional value for request taxonomy"
+        },
+        {
+          "col": 31,
+          "fieldname": "dt",
+          "fieldtype": "date",
+          "fielddescription": "Partition date in yyyy-mm-dd format"
+        },
+        {
+          "col": 32,
+          "fieldname": "req_os_name",
+          "fieldtype": "string",
+          "fielddescription": "operating system name, inferred from user agent string"
+        },
+        {
+          "col": 33,
+          "fieldname": "req_original_search_term",
+          "fieldtype": "string",
+          "fielddescription": "The original search term keyed in by the guest"
+        },
+        {
+          "col": 34,
+          "fieldname": "req_promo_id",
+          "fieldtype": "string",
+          "fielddescription": "Promotion ID"
+        },
+        {
+          "col": 35,
+          "fieldname": "req_store_ids",
+          "fieldtype": "string",
+          "fielddescription": "Comma-separated store IDs"
+        },
+        {
+          "col": 36,
+          "fieldname": "req_scheduled_delivery_store_id",
+          "fieldtype": "int",
+          "fielddescription": "Scheduled delivery store ID"
+        },
+        {
+          "col": 37,
+          "fieldname": "req_default_purchasability_filter",
+          "fieldtype": "boolean",
+          "fielddescription": "Default purchasability filter"
+        },
+        {
+          "col": 38,
+          "fieldname": "req_min_price",
+          "fieldtype": "decimal(38,8)",
+          "fielddescription": "Minimum price"
+        },
+        {
+          "col": 39,
+          "fieldname": "req_max_price",
+          "fieldtype": "decimal(38,8)",
+          "fielddescription": "Maximum price"
+        }
+      ]
+    }
+  ]
+}
