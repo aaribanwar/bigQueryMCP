@@ -10,6 +10,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class HiveSqlValidator {
 
+  private final SchemaAwareValidationService schemaAwareValidationService;
+
+  public HiveSqlValidator(SchemaAwareValidationService schemaAwareValidationService) {
+    this.schemaAwareValidationService = schemaAwareValidationService;
+  }
+
   public ValidateSqlResponse validate(String sql) {
     String trimmed = sql.trim();
     String normalized = trimmed.toLowerCase(Locale.ROOT);
@@ -29,10 +35,15 @@ public class HiveSqlValidator {
       issues.add(new ValidationIssue("MULTI_STATEMENT_NOT_ALLOWED", "Semicolons are not allowed in v1 validation path", "ERROR"));
     }
 
+    issues.addAll(schemaAwareValidationService.validateAgainstSchema(trimmed));
+
     return new ValidateSqlResponse(
-        issues.isEmpty(),
+        issues.stream().noneMatch(issue -> "ERROR".equals(issue.severity())),
         List.copyOf(issues),
-        List.of("Stub validator only; Hive-style semantic validation is not implemented yet")
+        List.of(
+            "Validation includes deterministic read-only policy checks and fixture-backed schema checks",
+            "Hive-style semantic validation remains lightweight and snapshot-aware in v1"
+        )
     );
   }
 }

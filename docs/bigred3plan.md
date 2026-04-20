@@ -5,7 +5,7 @@ Given what we know now, I would design the MCP as a **bigRED3-aware Hive MCP ser
 - **Target runtime:** bigRED3
 - **Likely query path:** HiveServer2 via JDBC
 - **Likely dialect:** HiveQL / Hive 3
-- **Metadata source:** Hive metastore / Hive catalog
+- **Metadata source:** current local fixture snapshot in `tables.json`, later replaced by the authoritative metadata API / Hive catalog source
 - **LLM role:** client-side only
 - **MCP server role:** metadata, guidance, validation, safe execution, audit
 
@@ -60,6 +60,16 @@ A `SchemaSnapshot` that contains:
 - maybe known “safe query patterns”
 
 This is the source of truth for all query-time tools.
+
+### Current v1 implementation direction
+
+Until the real metadata API/client is available, the current `SchemaSnapshot` should be built from the approved local metadata fixture file. That fixture-backed snapshot should be treated as the source of truth for:
+
+- `get_schema_status`
+- `get_query_context`
+- `validate_sql`
+
+This keeps the tools deterministic and lets the project make progress on schema-aware behavior before the external metadata source is ready.
 
 ---
 
@@ -130,6 +140,10 @@ Examples of useful context:
 
 So instead of “text-to-SQL generation,” this tool should provide **schema-grounded prompting material**.
 
+Important note:
+- HiveQL documentation and examples can be supplied as additional guidance material to the client, but they should not replace deterministic schema-grounded context from the current snapshot
+- the MCP should return the known table/column/partition metadata directly so the client can see the actual approved schema
+
 ---
 
 ## 3. `validate_sql`
@@ -160,14 +174,21 @@ Where feasible:
 - referenced columns exist
 - references remain inside allowlisted scope
 
-### Layer 4 — optional `EXPLAIN`
-If operationally acceptable, `EXPLAIN` may be the closest thing to semantic validation.
-But I would confirm with the platform owner before relying on it.
-
 So for bigRED3, `validate_sql` should be a mix of:
 - lexical/policy checks
 - metadata validation
-- possibly explain-based checks
+
+### Current v1 validation recommendation
+
+For the current milestone plan:
+
+- keep deterministic read-only policy checks
+- add fixture-backed schema checks where feasible
+- validate candidate SQL against the known approved tables and columns from the current snapshot
+- return warnings for risky patterns like missing partition filters or `SELECT *` where appropriate
+- do **not** rely on `EXPLAIN`-based validation in the current plan
+
+This means the MCP should not only provide HiveQL guidance as a resource, but should also deterministically validate the candidate query against the known schema snapshot.
 
 ---
 
@@ -345,6 +366,14 @@ Use the snapshot to support:
 - deterministic context lookup
 - read-only validation
 - safe Hive JDBC execution
+
+### Immediate plan before real metadata integration
+
+Use the current fixture-backed snapshot to implement:
+
+- schema-grounded `get_query_context`
+- deterministic `validate_sql` checks against known tables and columns where feasible
+- practical Hive/bigRED3 guidance for the client based on the actual approved metadata
 
 And the main unknown to resolve in your 1:1 is:
 

@@ -7,7 +7,7 @@ import java.util.List;
 
 public record QueryContextRequest(
     @NotBlank String question,
-    List<String> preferredDatasets,
+    List<String> preferredTables,
     @Min(1) @Max(25) Integer maxTables
 ) {
 }

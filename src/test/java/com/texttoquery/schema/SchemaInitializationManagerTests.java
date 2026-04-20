@@ -2,6 +2,7 @@ package com.texttoquery.schema;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.texttoquery.config.MetadataApiProperties;
@@ -35,16 +36,74 @@ class SchemaInitializationManagerTests {
   }
 
   @Test
-  void initializeMarksManagerFailedWhenConfigurationIsInvalid() {
-    MetadataApiProperties properties = new MetadataApiProperties("", "test", List.of(), true, true);
+  void initializeStoresSnapshotContentsCorrectly() {
+    MetadataApiProperties properties = new MetadataApiProperties("https://metadata.example", "prod", List.of("analytics.orders"), true, true);
+    TableMetadata table = new TableMetadata("analytics", "analytics.orders", "EXTERNAL_TABLE", "Orders table", List.of(), List.of("order_date"), List.of("created_at"));
     MetadataGateway gateway = ignored -> new SchemaSnapshot(
         "https://metadata.example",
-        "test",
-        List.of(),
-        List.of(),
-        Instant.now(),
+        "prod",
+        List.of("analytics.orders"),
+        List.of(new DatasetMetadata("analytics", List.of(table))),
+        Instant.parse("2026-04-14T00:00:00Z"),
         true
     );
+
+    SchemaInitializationManager manager = new SchemaInitializationManager(gateway, properties);
+    manager.initialize();
+
+    SchemaSnapshot snapshot = manager.currentSnapshot().orElseThrow();
+    assertEquals("prod", snapshot.environment());
+    assertEquals(List.of("analytics.orders"), snapshot.allowedTables());
+    assertNotNull(snapshot.builtAt());
+    assertEquals(1, snapshot.tableCount());
+  }
+
+  @Test
+  void initializeMarksManagerFailedWhenBaseUrlIsBlank() {
+    MetadataApiProperties properties = new MetadataApiProperties("", "test", List.of(), true, true);
+    MetadataGateway gateway = ignored -> { throw new IllegalStateException("should not be called"); };
+
+    SchemaInitializationManager manager = new SchemaInitializationManager(gateway, properties);
+    manager.initialize();
+
+    assertFalse(manager.isReady());
+    assertTrue(manager.currentSnapshot().isEmpty());
+    assertEquals(SchemaState.FAILED, manager.currentStatus().state());
+    assertEquals("SCHEMA_INITIALIZATION_FAILED", manager.currentStatus().errorCode());
+  }
+
+  @Test
+  void initializeMarksManagerFailedWhenIntegrationIsDisabled() {
+    MetadataApiProperties properties = new MetadataApiProperties("https://metadata.example", "test", List.of(), false, true);
+    MetadataGateway gateway = ignored -> { throw new IllegalStateException("should not be called"); };
+
+    SchemaInitializationManager manager = new SchemaInitializationManager(gateway, properties);
+    manager.initialize();
+
+    assertFalse(manager.isReady());
+    assertTrue(manager.currentSnapshot().isEmpty());
+    assertEquals(SchemaState.FAILED, manager.currentStatus().state());
+    assertEquals("SCHEMA_INITIALIZATION_FAILED", manager.currentStatus().errorCode());
+  }
+
+  @Test
+  void initializeMarksManagerFailedWhenEnvironmentIsBlank() {
+    MetadataApiProperties properties = new MetadataApiProperties("https://metadata.example", "", List.of(), true, true);
+    MetadataGateway gateway = ignored -> { throw new IllegalStateException("should not be called"); };
+
+    SchemaInitializationManager manager = new SchemaInitializationManager(gateway, properties);
+    manager.initialize();
+
+    assertFalse(manager.isReady());
+    assertTrue(manager.currentSnapshot().isEmpty());
+    assertEquals(SchemaState.FAILED, manager.currentStatus().state());
+    assertEquals("SCHEMA_INITIALIZATION_FAILED", manager.currentStatus().errorCode());
+  }
+
+  @Test
+  void initializeMarksManagerFailedWhenGatewayThrows() {
+    MetadataApiProperties properties = new MetadataApiProperties("https://metadata.example", "test", List.of(), true, true);
+    MetadataGateway gateway = ignored -> { throw new RuntimeException("upstream metadata API unavailable"); };
 
     SchemaInitializationManager manager = new SchemaInitializationManager(gateway, properties);
     manager.initialize();
